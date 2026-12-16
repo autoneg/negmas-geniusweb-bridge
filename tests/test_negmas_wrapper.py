@@ -350,3 +350,15 @@ class TestTranslatedAgents:
 
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])
+
+
+def test_runs_with_a_space_in_the_temp_path(simple_issues, ufun_a, ufun_b, tmp_path, monkeypatch):
+    """The profile file must be found whatever characters its path has."""
+    folder = tmp_path / "a b"
+    folder.mkdir()
+    monkeypatch.setattr("tempfile.tempdir", str(folder))
+    mechanism = SAOMechanism(issues=simple_issues, n_steps=10)
+    mechanism.add(make_geniusweb_negotiator(BoulwareAgent)(name="gw", ufun=ufun_a))
+    mechanism.add(AspirationNegotiator(name="asp", ufun=ufun_b))
+    mechanism.run()
+    assert mechanism.extended_trace, "the agent left without negotiating"

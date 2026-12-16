@@ -184,6 +184,16 @@ if GENIUS_WEB_AVAILABLE:
         sorted_issues = sorted(issue_values.keys(), key=lambda x: int(x))
         return tuple(int(issue_values[i]._value) for i in sorted_issues)
 
+    class _FileURI(URI):
+        """URI of a local file. GeniusWeb opens `getPath()`, so it must be the real path (not percent-encoded)."""
+
+        def __init__(self, path: Path):
+            super().__init__(path.as_uri())
+            self._file = str(path)
+
+        def getPath(self) -> str:
+            return self._file
+
     class GeniusWebNegotiator(SAONegotiator):
         """
         A negmas SAONegotiator that wraps a GeniusWeb party.
@@ -281,7 +291,7 @@ if GENIUS_WEB_AVAILABLE:
             # Create Settings to initialize the party
             raw_id = self.id or self.name or str(uuid4())
             party_id = PartyId(_sanitize_party_id(raw_id))
-            profile_ref = ProfileRef(URI(f"file:{profile_path}"))
+            profile_ref = ProfileRef(_FileURI(profile_path))
             protocol = ProtocolRef(URI("SAOP"))
 
             # Use round-based progress
